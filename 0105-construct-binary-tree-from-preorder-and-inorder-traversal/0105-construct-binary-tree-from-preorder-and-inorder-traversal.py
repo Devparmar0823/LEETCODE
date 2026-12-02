@@ -7,29 +7,27 @@
 
 class Solution:
     def buildTree(self, preorder: list[int], inorder: list[int]) -> TreeNode | None:
-        # Map values to their indices in the inorder traversal for O(1) lookups
-        inorder_map = {val: idx for idx, val in enumerate(inorder)}
-        pre_idx = 0
-        
-        def array_to_tree(in_left: int, in_right: int) -> TreeNode | None:
-            nonlocal pre_idx
-            
+        # Map each value to its index in inorder for O(1) lookups
+        inorder_index_map = {val: idx for idx, val in enumerate(inorder)}
+        self.preorder_idx = 0
+
+        def helper(left: int, right: int) -> TreeNode | None:
             # Base case: if there are no elements to construct the subtree
-            if in_left > in_right:
+            if left > right:
                 return None
-            
-            # Select the current root value from preorder and increment pointer
-            root_val = preorder[pre_idx]
+
+            # Pick the current preorder element as the root and advance the pointer
+            root_val = preorder[self.preorder_idx]
+            self.preorder_idx += 1
             root = TreeNode(root_val)
-            pre_idx += 1
+
+            # Split inorder into left and right subtrees using the root's index
+            mid = inorder_index_map[root_val]
             
-            # Locate the root index in inorder traversal to split left/right subtrees
-            root_idx = inorder_map[root_val]
-            
-            # Build left and right subtrees (Left must be built first because of preorder order)
-            root.left = array_to_tree(in_left, root_idx - 1)
-            root.right = array_to_tree(root_idx + 1, in_right)
-            
+            # Build left subtree first (since preorder visits Root -> Left -> Right)
+            root.left = helper(left, mid - 1)
+            root.right = helper(mid + 1, right)
+
             return root
-            
-        return array_to_tree(0, len(inorder) - 1)
+
+        return helper(0, len(inorder) - 1)
